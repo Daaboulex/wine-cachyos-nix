@@ -72,9 +72,9 @@ Every option, with its type and default: [docs/OPTIONS.md](docs/OPTIONS.md).
 
 ## Channels
 
-`pkgs.wine-cachyos` rolls with every upstream `*-wine` tag. Each Wine major
-also has a frozen channel, so a prefix built against it keeps working after
-upstream moves on. To stay on one, point the module at it:
+`pkgs.wine-cachyos` is upstream's newest `*-wine` tag. Each Wine major also has
+a frozen channel, so a prefix built against it keeps working after upstream
+moves on. To stay on one, point the module at it:
 
 ```nix
 programs.wine-cachyos.package = pkgs.wine-cachyos.v10;
@@ -88,6 +88,8 @@ The channels that exist are the ones in [sources.nix](sources.nix).
   x86-specific compiler flags.
 - Upstream publishes this Wine as source only, so it is built from the
   `*-wine` git tags.
+- It is Wine 10.0, upstream's newest `*-wine` tag. Upstream's 11.0 line has no
+  such tag so far.
 - It is Wine only. DXVK, VKD3D-Proton and the Steam Linux Runtime glue belong
   to `proton-cachyos`.
 - `ntsync.enable` needs a kernel that provides the `ntsync` module. Without

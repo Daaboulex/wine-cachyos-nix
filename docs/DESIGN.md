@@ -22,7 +22,7 @@ bare `wine` invocation at.
 | Ships | Wine + DXVK + VKD3D-Proton + Steam Linux Runtime glue + `proton` entry script + `compatibilitytool.vdf` | Wine only (plus Gecko, Mono, Xalia) |
 | Delivered as | prebuilt release tarballs | source only, built from `*-wine` git tags |
 | Consumed by | Steam, via `programs.steam.extraCompatPackages` | Bottles, Lutris, Heroic, plain `wine` |
-| Upstream tag stream | `*-proton-slr` / `*-proton-native` | `*-wine` |
+| Upstream tag stream | `*-proton`, `*-proton-slr`, `*-proton-native` | `*-wine`, none so far in the 11.0 line |
 
 They are siblings, not rivals. At the same date the `*-wine` tag is the
 `*-proton-slr` tag plus roughly 60 commits that turn the Proton tree into a

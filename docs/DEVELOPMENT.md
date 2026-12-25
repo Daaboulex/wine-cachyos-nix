@@ -19,6 +19,10 @@ package as passthru.
 `latest` rolls with every upstream `*-wine` tag. Each `v<major>` freezes one
 major so a prefix built against it keeps working after upstream moves on.
 
+The packaged 10.0 tag is upstream's newest `*-wine` tag. Upstream's 11.0 line
+has `*-base` and Proton tags but no `*-wine` tag so far, so the updater has
+nothing to move to.
+
 The rolling version always owns its own major. When CachyOS cuts the first
 `cachyos-11.0-<date>-wine` tag the updater picks it up as `latest` and `v11`.
 Reading `majorPattern` in [`.github/update.json`](../.github/update.json), it
