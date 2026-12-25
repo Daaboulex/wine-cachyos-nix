@@ -2,6 +2,7 @@
   lib,
   wineWow64Packages,
   fetchFromGitHub,
+  fetchpatch,
   fetchurl,
   fetchzip,
   autoconf,
@@ -63,7 +64,14 @@ in
     inherit hash;
   };
 
-  patches = [ ];
+  # why: nixpkgs' cert-path.patch fits no CachyOS tree, this one fits from Wine 10 on, and Wine 11.1 has the change
+  patches =
+    lib.optional (lib.versionAtLeast version "10" && lib.versionOlder version "11.1")
+      (fetchpatch {
+        name = "add-dll-accept-device-paths";
+        url = "https://gitlab.winehq.org/wine/wine/-/commit/401910ae25a11032f2da7baa1666d71e8bca2496.patch";
+        hash = "sha256-2726u9/vhhx39Tq7vOw24hslmeyZZEbxRRqe7JMFvCU=";
+      });
 
   nativeBuildInputs = old.nativeBuildInputs ++ [
     autoconf

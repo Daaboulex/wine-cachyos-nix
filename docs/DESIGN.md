@@ -38,9 +38,19 @@ Windows programs with no 32-bit ELF stack.
 
 It inherits nixpkgs' Wine closure. The derivation is nixpkgs'
 `wineWow64Packages.stableFull` with upstream's source, patch set and build
-flags applied on top. Every support flag, dependency and NixOS integration
-nixpkgs validates comes along, and only what CachyOS actually changes is
-overridden.
+flags applied on top. Every support flag, dependency, library path and wrapper
+nixpkgs uses comes along, and only what CachyOS actually changes is overridden.
+
+nixpkgs' own patches are the exception, because they are written for the Wine
+source nixpkgs packages. Its stable Wine carries two:
+
+- One accepts a device path such as `\\?\Z:\nix\store` as a DLL directory. It
+  is applied from Wine 10 on, up to Wine 11.1, which has the change. It does not
+  fit the 9.0 source.
+- One reads root certificates from `$NIX_SSL_CERT_FILE`. It fits none of the
+  packaged sources, because this Wine tree changed the function the patch
+  edits. Without it Wine still reads `/etc/ssl/certs/ca-certificates.crt`, where
+  NixOS puts the certificates, and the path in `$WINE_ADDITIONAL_CERTS_DIR`.
 
 The build flags are upstream's. They are Proton's portable optimization set,
 verbatim from upstream's PKGBUILD (`-march=nocona -mtune=core-avx2
