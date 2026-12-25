@@ -13,8 +13,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.git-hooks.follows = "git-hooks";
     };
-    # Upstream's own recipe, so the weekly lock bump re-reads it and the
-    # upstream-recipe check fails the moment CachyOS changes something we mirror.
+    # why: as an input the weekly lock refresh re-reads upstream's recipe, which upstream-recipe compares while both package the same tag
     cachyos-pkgbuilds = {
       url = "github:CachyOS/CachyOS-PKGBUILDS";
       flake = false;
