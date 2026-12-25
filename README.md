@@ -8,8 +8,9 @@ That one is `proton-cachyos`, packaged in
 [proton-cachyos-nix](https://github.com/Daaboulex/proton-cachyos-nix).
 
 It builds for `x86_64-linux` only. The checks prove that every channel builds,
-carries the 64-bit and the 32-bit Windows libraries and reports its version. No
-check starts a Windows program.
+carries the 64-bit and the 32-bit Windows libraries, reports its version and
+runs a small 32-bit and a small 64-bit Windows program. No check opens a window
+or starts a game.
 
 ## What you get
 

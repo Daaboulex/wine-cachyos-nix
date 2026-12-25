@@ -70,6 +70,11 @@ is what advances the tag.
   `x86_64-windows` and `i386-windows` directories exist, the Gecko and Mono
   `.msi` files and `xalia.exe` are in place, and `wine --version` reports the
   channel's major.
+- `runs-windows-programs` runs GNU hello, built for 32-bit and for 64-bit
+  Windows, on every channel in a fresh prefix.
+- `vm-windows-programs` boots a virtual machine with the module and every option
+  on. A user starts the same two programs by their path alone, and Wine has to
+  hold `/dev/ntsync` open.
 - `font-aliases` builds the font alias file, which validates it against
   fontconfig's DTD.
 - `module-eval-nixos` evaluates the module with `enable` and `binfmt.enable`

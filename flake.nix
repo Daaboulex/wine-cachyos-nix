@@ -49,6 +49,14 @@
         }:
         let
           assembled = pkgs.callPackage ./default.nix { };
+          windowsPrograms = lib.mapAttrs (_: cross: "${cross.hello}/bin/hello.exe") {
+            "32-bit" = pkgs.pkgsCross.mingw-msvcrt-i686;
+            "64-bit" = pkgs.pkgsCross.mingw-msvcrt-x86_64;
+          };
+          everyOption.programs.wine-cachyos = {
+            enable = true;
+            binfmt.enable = true;
+          };
         in
         {
           packages = {
@@ -61,10 +69,31 @@
             inherit system;
             overlays = [ self.overlays.default ];
             module = self.nixosModules.default;
-            config.programs.wine-cachyos = {
-              enable = true;
-              binfmt.enable = true;
+            config = everyOption;
+          };
+
+          std.vm.windows-programs = {
+            pkgs = pkgs.extend self.overlays.default;
+            nodes.machine = {
+              imports = [
+                self.nixosModules.default
+                everyOption
+              ];
+              users.users.alice.isNormalUser = true;
+              virtualisation.memorySize = 2048;
             };
+            testScript = ''
+              machine.wait_for_unit("multi-user.target")
+
+              with subtest("a Windows program starts like any other"):
+                  for program in ${builtins.toJSON (lib.attrValues windowsPrograms)}:
+                      said = machine.succeed(f"su - alice -c 'WINEDLLOVERRIDES=mscoree,mshtml= {program}'")
+                      assert "Hello, world!" in said, said
+
+              with subtest("Wine takes ntsync"):
+                  machine.succeed("su - alice -c 'timeout 120 wineserver -w && wineserver -p && wine cmd /c ver'")
+                  machine.succeed("ls -l /proc/$(pgrep -x wineserver)/fd | grep /dev/ntsync")
+            '';
           };
 
           checks.font-aliases = pkgs.callPackage ./font-aliases.nix { src = inputs.cachyos-pkgbuilds; };
@@ -150,6 +179,25 @@
               [ "$fail" -eq 0 ] || exit 1
               touch "$out"
             '';
+
+          checks.runs-windows-programs = pkgs.runCommand "wine-cachyos-runs-windows-programs" { } ''
+            export HOME="$TMPDIR"
+            export WINEDLLOVERRIDES="mscoree,mshtml="
+            ${lib.concatMapAttrsStringSep "\n" (channel: wine: ''
+              export WINEPREFIX="$TMPDIR/${channel}"
+              ${lib.concatMapAttrsStringSep "\n" (kind: program: ''
+                status=0
+                timeout 600 ${lib.getExe wine} ${program} >said 2>log || status=$?
+                if [ "$status" != 0 ] || ! grep -q 'Hello, world!' said; then
+                  cat log said
+                  echo "channel ${channel} does not run a ${kind} Windows program, it exited $status" >&2
+                  exit 1
+                fi
+                echo "channel ${channel} runs a ${kind} Windows program"
+              '') windowsPrograms}
+            '') assembled.channels}
+            touch "$out"
+          '';
 
           checks.wine-shape =
             let
