@@ -62,9 +62,12 @@ Mono 10.4.1, the exact versions this Wine tree's `dlls/appwiz.cpl/addons.c`
 asks for, plus Xalia 0.4.8. The live values, for every channel, are in
 [`sources.nix`](../sources.nix).
 
-Dependencies are covered by construction. Every `--with-*` is passed
-explicitly, so a dependency that ever goes missing fails the build instead of
-being autodetected away into a silently reduced Wine.
+Dependencies are covered by construction. Every optional part Wine's configure
+knows is either asked for by name or refused by name in
+[package.nix](../package.nix), so a library that ever goes missing fails the
+build instead of being autodetected away into a silently reduced Wine. Refused
+are ISDN (`capi`), OSS sound, OSMesa, and the two speech libraries nixpkgs does
+not have (`piper`, `vosk`).
 
 ## Deliberate deviations from the Arch package
 

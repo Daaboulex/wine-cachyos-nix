@@ -7,8 +7,12 @@
   fetchzip,
   autoconf,
   automake,
+  desktop-file-utils,
+  libgcrypt,
   perl,
   python3,
+  samba,
+  shared-mime-info,
   util-linux,
   tag,
   hash,
@@ -50,6 +54,19 @@ let
   warningFlags = "-Wno-incompatible-pointer-types";
   commonFlags = "${optimizeFlags} ${sanityFlags} ${debugFlags} ${warningFlags}";
 
+  startsByName = lib.makeBinPath [
+    desktop-file-utils
+    samba
+    shared-mime-info
+  ];
+  setsTheLoader = "--set WINELOADER \"$hidden\"";
+  wrapsWine =
+    postInstall:
+    assert lib.assertMsg (lib.hasInfix setsTheLoader postInstall)
+      "nixpkgs no longer wraps Wine with ${setsTheLoader}, so package.nix has to add its PATH in another way";
+    lib.replaceStrings [ setsTheLoader ] [ "${setsTheLoader} --suffix PATH : ${startsByName}" ]
+      postInstall;
+
   # Wine before 10 uses `bool` as an identifier; C23 reserves it as a keyword.
   legacyCStd = lib.optionalString (lib.versionOlder major "10") " -std=gnu17";
 in
@@ -81,27 +98,69 @@ in
     util-linux
   ];
 
+  buildInputs = old.buildInputs ++ [ libgcrypt ];
+
   postPatch = ''
     export HOME="$TMPDIR"
     patchShebangs tools dlls/winevulkan/make_vulkan autogen.sh
     ./autogen.sh
   '';
 
-  # Upstream passes each --with-* explicitly so configure fails loudly when a
-  # dependency is absent, instead of autodetecting it away into a silent
-  # feature drop.
-  configureFlags = old.configureFlags ++ [
-    "--with-x"
-    "--with-freetype"
-    "--with-mingw"
-    "--with-alsa"
-    "--with-gstreamer"
-    "--with-ffmpeg"
-    "--without-oss"
-    "--disable-lsteamclient"
-    "--disable-tests"
-    "--enable-build-id"
-  ];
+  # why: configure leaves a part out with a printed notice when its library is absent, and fails only for a part asked for by name
+  configureFlags =
+    old.configureFlags
+    ++ map (part: "--with-${part}") [
+      "alsa"
+      "cups"
+      "dbus"
+      "ffmpeg"
+      "fontconfig"
+      "freetype"
+      "gcrypt"
+      "gettext"
+      "gnutls"
+      "gphoto"
+      "gssapi"
+      "gstreamer"
+      "inotify"
+      "krb5"
+      "mingw"
+      "netapi"
+      "opencl"
+      "opengl"
+      "pcap"
+      "pulse"
+      "sane"
+      "sdl"
+      "udev"
+      "unwind"
+      "usb"
+      "v4l2"
+      "x"
+      "xcomposite"
+      "xcursor"
+      "xfixes"
+      "xinerama"
+      "xinput"
+      "xinput2"
+      "xrandr"
+      "xrender"
+      "xshape"
+      "xshm"
+      "xxf86vm"
+    ]
+    ++ map (part: "--without-${part}") [
+      "capi"
+      "osmesa"
+      "oss"
+      "piper"
+      "vosk"
+    ]
+    ++ [
+      "--disable-lsteamclient"
+      "--disable-tests"
+      "--enable-build-id"
+    ];
 
   env = old.env // {
     CFLAGS = "${commonFlags} -mcmodel=small${legacyCStd}";
@@ -111,7 +170,7 @@ in
     CROSSLDFLAGS = "-Wl,-O1,--sort-common,--as-needed -Wl,--file-alignment,4096";
   };
 
-  postInstall = (old.postInstall or "") + ''
+  postInstall = wrapsWine old.postInstall + ''
     install -d "$out/share/wine/gecko" "$out/share/wine/mono" "$out/share/xalia"
     ln -s ${geckoMsi "x86" geckoHash32} "$out/share/wine/gecko/wine-gecko-${geckoVersion}-x86.msi"
     ln -s ${geckoMsi "x86_64" geckoHash64} "$out/share/wine/gecko/wine-gecko-${geckoVersion}-x86_64.msi"
